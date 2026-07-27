@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Career Screener</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container glass">
+    <h1>MNC Career Screener</h1>
+    <p class="subtitle">AI-Powered Role Matching & Tier Prediction</p>
+    
+    <form method="POST" enctype="multipart/form-data">
+        <label>Upload Resume PDFs</label>
+        <input type="file" name="resumes" multiple required>
+        <button type="submit">Screen Resumes</button>
+    </form>
+
+    {% for r in reports %}
+    <div class="result-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>📄 {{ r.name }}</h3>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span class="score-tag" style="background: #2d3748;">Integrity: {{ r.integrity }}</span>
+                <form action="/download" method="POST">
+                    <input type="hidden" name="name" value="{{ r.name }}">
+                    <input type="hidden" name="matches" value='{{ r.matches | tojson }}'>
+                    <input type="hidden" name="companies" value='{{ r.company_matches | tojson }}'>
+                    <button type="submit" style="width:auto; padding:5px 15px; background:#2c5364;">📥 Download PDF Report</button>
+                </form>
+            </div>
+        </div>
+        
+        <div style="margin: 15px 0;">
+            <p><strong>Behavioral Impact Score:</strong> {{ r.behavioral.score }}% 
+               {% if r.behavioral.star_compliant %} 
+               <span class="accept" style="font-size: 0.9em;">(STAR Method Verified)</span> 
+               {% endif %}
+            </p>
+            
+            <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; font-style: italic; font-size: 0.85em; color: #cbd5e0; border-left: 4px solid #00c6ff;">
+                <strong>Blind Hiring Preview (PII Redacted):</strong><br>
+                "{{ r.preview }}..."
+            </div>
+        </div>
+
+        <p><strong>Top Culture Fit:</strong> 
+        {% for cf in r.company_matches[:2] %} 
+            <span class="score-tag">{{ cf.company }} ({{ cf.fit_score }}%)</span> 
+        {% endfor %}</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Target Role</th>
+                    <th>Match %</th>
+                    <th>Predicted Tier</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in r.matches %}
+                <tr>
+                    <td>
+                        <strong>{{ m.role }}</strong><br>
+                        <small style="color: #cbd5e0;">Gaps: {{ m.gaps | join(', ') if m.gaps else 'None' }}</small>
+                    </td>
+                    <td>{{ m.score }}%</td>
+                    <td><span class="tier-badge {{ m.tier.split(' ')[0].lower() }}">{{ m.tier }}</span></td>
+                    <td class="{{ m.status.lower() }}">{{ m.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</div>
+</body>
+</html>

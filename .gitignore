@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+
+# Project specific
+uploads/
+*.pdf
+.DS_Store
+.vscode/
+.idea/
+
+# Model cache (optional - keeps repo small)
+.cache/
